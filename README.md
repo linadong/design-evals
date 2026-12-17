@@ -42,6 +42,7 @@ The script uploads a clean copy of `origin/main` (no local edits, no `.env` file
 
 Releases:
 - 2026-12-17: `b361bda` (release script added; nothing changes for users), `dpl_HEiTNxcnxub7ygDkpmq56jQmUFd5`. Checked after release: `/version.json` = `b361bda`, status API `aiConfigured: true`, home / privacy / robots 200, `.env` and `CLAUDE.md` 404, portfolio redirect 308 here. Rollback target `dpl_3tU9WWMVwfKwdb3JUtrricUBDAiu`.
+- 2026-12-17: `1d9c85d` (English interface), approved by Lina. Checked after release: `/version.json` = `1d9c85d`; English walkthrough of every step and dialog on the live site shows no untranslated UI text and no console errors; the 中文 / EN switch works both ways; home, privacy and status API 200. Rollback: `vercel promote dpl_HEiTNxcnxub7ygDkpmq56jQmUFd5`.
 
 Environment variables (Production + Preview): `AI_PROVIDER`, `DEEPSEEK_API_KEY` (sensitive), `DEEPSEEK_MODEL`, `DESIGN_EVALS_SESSION_SECRET` (sensitive). Optional limits: see `.env.example`.
 
@@ -57,4 +58,4 @@ Search indexing is allowed since 2026-12-16 (noindex removed).
 - (Done 12-17) Vercel Web Analytics is on; `/assets/analytics.js` only runs on evals.linadong.design.
 - (Done 12-17) The old invite-code beta and its API were removed from the portfolio site.
 - Automatic screenshots (Browserless) are not configured; users upload screenshots.
-- (Done on branch `english-ui`, not released yet) English UI: a 中文 / EN switch in the top bar. Default follows the browser language (Chinese browsers → Chinese, others → English); `?lang=en` / `?lang=zh` force it, and the choice is remembered. Chinese templates stay the source; `public/i18n.js` swaps rendered UI text through `public/i18n-en.js`, never user drafts. In English, collected-source notes and the AI's main fields are English, the LinkModel sample is English (`public/sample-en.js`), and the privacy page has an English version.
+- (Live 12-17) English UI: a 中文 / EN switch in the top bar. Default follows the browser language (Chinese browsers → Chinese, others → English); `?lang=en` / `?lang=zh` force it, and the choice is remembered. Chinese templates stay the source; `public/i18n.js` swaps rendered UI text through `public/i18n-en.js`, never user drafts. In English, collected-source notes and the AI's main fields are English, the LinkModel sample is English (`public/sample-en.js`), and the privacy page has an English version.
