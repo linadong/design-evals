@@ -1,7 +1,8 @@
 import { createProject, id } from './model.js';
 import { addVisualSample } from './sample-visual.js';
+import { englishSample } from './sample-en.js';
 
-export function linkModelSample() {
+export function linkModelSample(lang = 'zh') {
   const p = createProject('https://linkmodel.ai/', '从官网承诺，到开发者的第一次成功调用');
   p.name = 'LinkModel';
   p.mode = 'sample';
@@ -61,5 +62,6 @@ export function linkModelSample() {
   ];
   p.selectedId = p.opportunities[0].id;
   p.decision = 'pitch';
-  return addVisualSample(p);
+  const sample = addVisualSample(p);
+  return lang === 'en' ? englishSample(sample) : sample;
 }

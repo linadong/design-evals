@@ -54,7 +54,13 @@ export function extractPage(html, url) {
   const excerpt=(document.body?.textContent || document.documentElement?.textContent || '').replace(/[\t \r]+/g,' ').replace(/\n\s*\n+/g,'\n').trim().slice(0,16000);
   return {title,excerpt,links:[...new Map(links.map(a=>[a.url,a])).values()]};
 }
-export async function collectPages(input, {transport, screenshot, signal, pageUrls}) {
+// Notes saved with each collected source, in the interface language.
+const NOTES={
+  zh:{locator:'公开页面 HTML 正文（最多 16,000 字符）',method:'自动采集 · 公开 HTML',limitation:'仅覆盖公开页面；未登录、未操作产品、未验证用户行为或经营数据。HTML 文本可能含未显示的内容，需人工核对。',thin:' HTML 正文不足，依赖渲染截图，不能据此认定页面内容缺失。',noShot:' 本条未自动截图，不能据此判断视觉布局。',shotMethod:' + 桌面页面截图',shotLocator:'；1440 × 1000 桌面视口',shotLimit:' 截图仅为当前视口静态状态，不能证明交互行为；动态资源可能未完整加载。',shotFailed:' 页面截图未完成，可手动补充。',coverage:'仅公开页面，最多三页；不包含登录后流程、真实转化率或营收数据。'},
+  en:{locator:'Public page HTML text (up to 16,000 characters)',method:'Automatic collection · public HTML',limitation:'Public pages only; no sign-in, no product use, and no verification of user behavior or business data. HTML text may include content that isn’t displayed, so check it yourself.',thin:' Too little HTML text; relies on a rendered screenshot, so missing content can’t be inferred.',noShot:' No automatic screenshot, so visual layout can’t be judged from this source.',shotMethod:' + desktop screenshot',shotLocator:'; 1440 × 1000 desktop viewport',shotLimit:' The screenshot shows one static viewport; it can’t prove interaction behavior, and dynamic content may not have loaded fully.',shotFailed:' The screenshot didn’t finish; you can add one by hand.',coverage:'Public pages only, up to three; no signed-in flows, real conversion rates or revenue data.'},
+};
+export async function collectPages(input, {transport, screenshot, signal, pageUrls, lang}) {
+  const note=NOTES[lang==='en'?'en':'zh'];
   const target=publicUrl(input).href, startedAt=new Date().toISOString(), sources=[], failures=[];
   if(pageUrls!==undefined&&(!Array.isArray(pageUrls)||pageUrls.length>3||!pageUrls.length))throw new ResearchError('请选择 1–3 个公开页面。');
   const queue=pageUrls?[...new Set(pageUrls.map(url=>publicUrl(url).href))]:[target]; const seen=new Set();
@@ -68,8 +74,8 @@ export async function collectPages(input, {transport, screenshot, signal, pageUr
       const page=extractPage(new TextDecoder().decode(await limitedBytes(response)),url);
       if(seen.has(url))continue; seen.add(url);
       if(page.excerpt.length<80&&!screenshot)throw new ResearchError('公开 HTML 中正文不足，可能需要浏览器渲染或登录；请补充截图和实际观察。');
-      const source={id:`C${sources.length+1}`,title:page.title,url,excerpt:page.excerpt,locator:'公开页面 HTML 正文（最多 16,000 字符）',capturedAt:new Date().toISOString(),method:'自动采集 · 公开 HTML',verified:false,limitation:'仅覆盖公开页面；未登录、未操作产品、未验证用户行为或经营数据。HTML 文本可能含未显示的内容，需人工核对。'};
-      if(page.excerpt.length<80)source.limitation+=' HTML 正文不足，依赖渲染截图，不能据此认定页面内容缺失。';
+      const source={id:`C${sources.length+1}`,title:page.title,url,excerpt:page.excerpt,locator:note.locator,capturedAt:new Date().toISOString(),method:note.method,verified:false,limitation:note.limitation};
+      if(page.excerpt.length<80)source.limitation+=note.thin;
       sources.push(source);
       if(index===0&&!pageUrls){
         const ranked=page.links.map(a=>({...a,score:/pricing|价格|定价/i.test(a.url+' '+a.label)?3:/about|product|features|docs|产品|关于|文档/i.test(a.url+' '+a.label)?2:0})).filter(a=>a.score>0 && !/login|signin|signout|logout|checkout|delete|signup|register/i.test(a.url)).sort((a,b)=>b.score-a.score);
@@ -78,10 +84,10 @@ export async function collectPages(input, {transport, screenshot, signal, pageUr
     }catch(error){ if(signal?.aborted) throw error; failures.push({url:requested,stage:'text',message:error instanceof ResearchError?error.message:'网页访问失败或超时。可以重试，或手动补充来源。'}); }
   }
   await Promise.all(sources.slice(0,3).map(async source=>{
-    if(!screenshot){source.limitation+=' 本条未自动截图，不能据此判断视觉布局。';return;}
-    try{source.image=await screenshot(source.url,signal);source.method+=' + 桌面页面截图';source.locator+='；1440 × 1000 桌面视口';source.limitation+=' 截图仅为当前视口静态状态，不能证明交互行为；动态资源可能未完整加载。';}
-    catch{source.limitation+=' 页面截图未完成，可手动补充。';failures.push({url:source.url,stage:'screenshot',message:'页面截图未完成，正文已保留。'});}
+    if(!screenshot){source.limitation+=note.noShot;return;}
+    try{source.image=await screenshot(source.url,signal);source.method+=note.shotMethod;source.locator+=note.shotLocator;source.limitation+=note.shotLimit;}
+    catch{source.limitation+=note.shotFailed;failures.push({url:source.url,stage:'screenshot',message:'页面截图未完成，正文已保留。'});}
   }));
   signal?.throwIfAborted();
-  return {startedAt,completedAt:new Date().toISOString(),sources,failures,coverage:'仅公开页面，最多三页；不包含登录后流程、真实转化率或营收数据。'};
+  return {startedAt,completedAt:new Date().toISOString(),sources,failures,coverage:note.coverage};
 }

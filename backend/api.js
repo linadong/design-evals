@@ -16,7 +16,7 @@ export async function handleApi(request,env,dependencies) {
     const bytes=await limitedBytes(new Response(request.body,{headers:request.headers}),url.pathname==='/api/collect'?5000:6_000_000);
     let body;try {body=JSON.parse(new TextDecoder().decode(bytes));}catch{throw new ResearchError('请求内容无效。');}
     const signal=AbortSignal.any([request.signal,AbortSignal.timeout(url.pathname==='/api/collect'?65000:95000)]);
-    const result=url.pathname==='/api/collect'?await collectPages(body.url,{...dependencies,signal,pageUrls:body.pageUrls}):await analyze(body,env,{signal,fetcher:dependencies.aiFetch});
+    const result=url.pathname==='/api/collect'?await collectPages(body.url,{...dependencies,signal,pageUrls:body.pageUrls,lang:body.lang}):await analyze(body,env,{signal,fetcher:dependencies.aiFetch});
     return json(result);
   }catch(error){return json({error:error instanceof ResearchError?error.message:'本次请求未完成，已保存的研究不受影响。'},error instanceof ResearchError?error.status:502);}
 }

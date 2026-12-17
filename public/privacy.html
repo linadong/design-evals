@@ -18,7 +18,7 @@
   </style>
 </head>
 <body>
-<main>
+<main data-lang="zh">
   <a href="./">← 返回 Design Evals</a>
   <h1>隐私与使用说明</h1>
   <p class="muted">更新于 2026 年 12 月 16 日 · 公开测试版</p>
@@ -53,5 +53,49 @@
   <h2>联系</h2>
   <p>问题、建议或删除请求：<a href="mailto:linadongcafa@gmail.com?subject=Design%20Evals%20%E5%8F%8D%E9%A6%88">linadongcafa@gmail.com</a>。Design Evals 由 Lina Dong 设计与维护。</p>
 </main>
+<main data-lang="en" lang="en" hidden>
+  <a href="./">← Back to Design Evals</a>
+  <h1>Privacy &amp; usage</h1>
+  <p class="muted">Updated 16 December 2026 · Public beta</p>
+
+  <h2>No sign-up</h2>
+  <p>Design Evals has no accounts. It doesn’t collect names, email addresses or phone numbers.</p>
+
+  <h2>Where your research is stored</h2>
+  <ul>
+    <li>Projects, edits and uploaded screenshots are stored only in your current browser (localStorage). They are never saved on our server.</li>
+    <li>If you switch browsers or devices, or clear browser data, your projects won’t follow. Use “Back up projects” in the sidebar to download a full backup, and “Import backup” to restore it.</li>
+  </ul>
+
+  <h2>When data is sent</h2>
+  <ul>
+    <li><b>Collecting public pages:</b> the URL you enter is sent to the server, which reads the text of that site’s public pages and returns it to your browser. It can only read public pages and never signs in to any site.</li>
+    <li><b>AI analysis:</b> the URL, the source excerpts you selected (up to 8) and up to 3 screenshots are sent to the model provider, DeepSeek, to generate a draft. Requests are set not to be stored (store: false); how the provider handles data is governed by its own policy. Internal notes and proposal drafts are never sent.</li>
+    <li>The server only relays requests and results. It doesn’t keep URLs, page content, screenshots or AI results.</li>
+  </ul>
+  <p>Please don’t upload screenshots that contain passwords, payment details, confidential client material or other people’s personal information.</p>
+
+  <h2>Daily limits and cookie</h2>
+  <ul>
+    <li>To keep costs under control, each browser can research 3 companies a day, with up to 5 AI analyses per company per day. Limits reset at midnight Beijing time (UTC+8). Manual editing, exports and backups are unlimited.</li>
+    <li>For this, an anonymous cookie is set (a random ID with no personal information, valid for one year), and the domains you researched and the number of requests are counted per day. There is also a total limit per network; network addresses are counted only as a one-way digest that can’t be reversed. These counts expire the next day.</li>
+    <li>The site uses Vercel Web Analytics to count anonymous visits. There is no advertising tracking.</li>
+  </ul>
+
+  <h2>Limits of AI results</h2>
+  <p>All AI output is a draft for you to check before use. Static screenshots support only partial observations; they can’t prove real interaction behavior, conversion loss or business impact. A proposal made with this tool doesn’t imply endorsement by the target company.</p>
+
+  <h2>Contact</h2>
+  <p>Questions, suggestions or deletion requests: <a href="mailto:linadongcafa@gmail.com?subject=Design%20Evals%20feedback">linadongcafa@gmail.com</a>. Design Evals is designed and maintained by Lina Dong.</p>
+</main>
+<script type="module">
+  import { lang } from './i18n.js';
+  if (lang === 'en') {
+    document.documentElement.lang = 'en';
+    document.title = 'Privacy & usage · Design Evals';
+    document.querySelector('[data-lang="zh"]').hidden = true;
+    document.querySelector('[data-lang="en"]').hidden = false;
+  }
+</script>
 </body>
 </html>

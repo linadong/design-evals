@@ -4,6 +4,8 @@ import { dimensions, disciplines, safeImage, visualBoards, reportStyles } from '
 import { portableProject, reportBody, reportHtml } from './report.js';
 import { analysisBasis, adoptAnalysis, insightFields, recordAnalysis, analysisHistoryFull, uniqueAnalysisSources, mergeCollectedSources, readResearchResponse, fillCompanyDraft } from './research.js';
 import { researchPanel } from './research-ui.js';
+import { t, lang, locale, setLang, startI18n } from './i18n.js';
+startI18n();
 const reportStyle = document.createElement('style'); reportStyle.textContent = reportStyles; document.head.append(reportStyle);
 
 const $ = selector => document.querySelector(selector);
@@ -97,9 +99,9 @@ function render() {
     <div class="side-projects">${workspace.projects.slice().sort((a,b)=>b.updatedAt.localeCompare(a.updatedAt)).slice(0,6).map(item => `<button class="project-nav ${!home && p?.id === item.id ? 'current' : ''}" data-action="open" data-id="${esc(item.id)}"><span class="project-dot"></span><span>${esc(item.name)}</span>${item.mode === 'sample' ? '<small>样例</small>' : ''}</button>`).join('') || '<p class="muted small">从一个目标公司开始。</p>'}</div>
     <div class="sidebar-bottom"><div class="local-note">${icon('book')}<div>你的研究，由你判断<small>所有草稿仅保存在此浏览器</small></div></div><button class="nav-item" data-action="backup">${icon('download')} 备份项目</button><button class="nav-item" data-action="import">${icon('file')} 导入备份</button><div class="profile"><span class="avatar">我</span><div>本机工作区<small>公开测试版 · v0.5.0</small></div><span class="online-dot"></span></div></div>
   </aside>
-  <div class="app-body"><header class="topbar"><div class="breadcrumb">工作空间 <span>/</span> <b>${home ? '我的项目' : esc(p?.name || '研究项目')}</b></div><div class="top-actions"><span class="save-indicator"></span><span id="save-status">${storageError ? '尚未保存' : '已保存到此浏览器'}</span>${badge('设计专家工作台')}</div></header>
+  <div class="app-body"><header class="topbar"><div class="breadcrumb">工作空间 <span>/</span> <b>${home ? '我的项目' : esc(p?.name || '研究项目')}</b></div><div class="top-actions"><button class="lang-toggle" data-action="ui-lang" lang="${lang==='en'?'zh-CN':'en'}" aria-label="${lang==='en'?'切换到中文界面':'Switch to English'}">${lang==='en'?'中文':'EN'}</button><span class="save-indicator"></span><span id="save-status">${storageError ? '尚未保存' : '已保存到此浏览器'}</span>${badge('设计专家工作台')}</div></header>
   <div id="storage-warning" class="storage-warning" role="alert" hidden></div>
-  <aside class="beta-banner"><b>Design Evals · 公开测试版</b><span>免费使用，每天可研究 3 家公司；项目只保存在此浏览器，AI 输出需人工复核。</span><a href="./privacy.html">隐私与使用说明</a><a href="mailto:linadongcafa@gmail.com?subject=Design%20Evals%20%E5%8F%8D%E9%A6%88">反馈问题</a><a href="https://linadong.design/zh/lab/product-evals">项目说明</a></aside><main id="main" tabindex="-1">${home || !p ? renderHome() : `<div class="project-top"><div><span class="eyebrow">RESEARCH PROJECT</span><div class="project-title"><h1>${esc(p.name)}</h1>${badge(p.mode === 'sample' ? '研究样例' : '自主研究', p.mode === 'sample' ? 'olive' : '')}</div><div class="project-url">${external(p.url, new URL(p.url).hostname)}<span>·</span><span>产品 · 交互 · 视觉 / 由你作出专业判断</span></div></div><button class="button subtle" data-action="backup-project">${icon('download')} 备份此项目</button></div>
+  <aside class="beta-banner"><b>Design Evals · 公开测试版</b><span>免费使用，每天可研究 3 家公司；项目只保存在此浏览器，AI 输出需人工复核。</span><a href="./privacy.html">隐私与使用说明</a><a href="mailto:linadongcafa@gmail.com?subject=Design%20Evals%20%E5%8F%8D%E9%A6%88">反馈问题</a><a href="https://linadong.design/${lang==='en'?'':'zh/'}lab/product-evals">项目说明</a></aside><main id="main" tabindex="-1">${home || !p ? renderHome() : `<div class="project-top"><div><span class="eyebrow">RESEARCH PROJECT</span><div class="project-title"><h1>${esc(p.name)}</h1>${badge(p.mode === 'sample' ? '研究样例' : '自主研究', p.mode === 'sample' ? 'olive' : '')}</div><div class="project-url">${external(p.url, new URL(p.url).hostname)}<span>·</span><span>产品 · 交互 · 视觉 / 由你作出专业判断</span></div></div><button class="button subtle" data-action="backup-project">${icon('download')} 备份此项目</button></div>
   <nav class="steps" aria-label="研究步骤">${['输入目标','公司理解','机会工作台','编辑与导出'].map((title, index) => `<button class="step ${step === index+1 ? 'active' : ''}" data-action="step" data-step="${index+1}" ${step === index+1 ? 'aria-current="step"' : ''}><span class="step-number">0${index+1}</span><span>${title}</span>${index < 3 ? '<span class="step-line"></span>' : ''}</button>`).join('')}</nav>
   ${[2,3].includes(step)?`${renderPagePlan(p)}<section id="research-assistant">${researchPanel(p,serviceStatus,researchJobs.get(p.id))}</section>`:''}${[null,renderTarget,renderCompany,renderWorkbench,renderEditor][step](p)}`}</main>
   <footer class="page-footer"><span>Design Evals</span><span>从观察出发，让合作有据可依。</span></footer></div><input type="file" id="import-file" accept="application/json,.json" hidden>`;
@@ -111,7 +113,7 @@ function renderHome() {
   return `<section class="home-hero"><div class="hero-copy"><span class="eyebrow">A THOUGHTFUL START TO YOUR NEXT PITCH</span><h1>从看见问题，<br>到开启一次<span>合作。</span></h1><p>以你的设计专业判断为核心，结合产品、交互与视觉，<br class="desktop-only">把页面证据与具体建议整理成一份图文提案。</p><form id="new-project-form" class="url-form"><label class="sr-only" for="target-url">目标公司网址</label><div>${icon('link')}<input id="target-url" name="url" placeholder="输入目标公司网址" required autocomplete="url"></div><button class="button primary" type="submit">开始研究 ${icon('arrow')}</button></form><div class="hero-hint"><span class="tiny-dot"></span><span>输入网址后自动采集公开资料，由 AI 整理公司理解初稿 · <span data-quota-hint>${quotaHint()}</span></span></div></div>
   <div class="process-art" aria-label="工作流程：理解公司、确认机会、形成提案"><div class="art-caption">LESS GUESSWORK. MORE CONTEXT.</div><div class="art-document art-one"><span class="art-icon">${icon('book')}</span><small>01 / UNDERSTAND</small><strong>先理解产品</strong><div class="art-rule"></div><div class="art-rule short"></div></div><div class="art-connector"></div><div class="art-document art-two"><span class="art-icon green">${icon('check')}</span><small>02 / FIND THE FIT</small><strong>找到合作切入点</strong><span class="art-tag">观察 + 证据 + 判断</span></div><div class="art-footnote">一个公司，一个有边界的机会。</div></div></section>
   <section class="sample-banner"><div class="sample-monogram">L<span>↗</span></div><div><div class="inline-heading"><h2>先用 LinkModel 走一遍</h2>${badge('研究样例','olive')}</div><p>真实页面截图、两组视觉改进示意，以及产品与交互研究。</p></div><button class="button secondary" data-action="sample">打开图文样例 ${icon('arrow')}</button></section>
-  <section class="projects-section"><div class="section-heading"><div><h2>我的研究</h2><p>保留每一次判断，也保留还没确定的部分。</p></div><span class="muted small">${list.length} 个项目</span></div>${list.length ? `<div class="project-table"><div class="table-head"><span>目标公司</span><span>当前阶段</span><span>最近编辑</span><span></span></div>${list.map(item => `<button class="project-row" data-action="open" data-id="${esc(item.id)}"><span class="project-cell"><span class="company-avatar">${esc(item.name[0].toUpperCase())}</span><span><b>${esc(item.name)}</b><small>${esc(new URL(item.url).hostname)} ${item.mode === 'sample' ? '· 研究样例' : ''}</small></span></span><span>${item.decision === 'no-pitch' ? '暂不形成提案' : ['','输入目标','公司理解','机会工作台','编辑与导出'][item.step]}</span><span class="muted">${new Date(item.updatedAt).toLocaleDateString('zh-CN')}</span>${icon('arrow')}</button>`).join('')}</div>` : '<div class="empty-projects"><span class="empty-symbol">↗</span><div><b>下一次合作，从这里开始</b><p>输入目标网址创建研究，或打开上方样例体验完整流程。</p></div></div>'}</section>
+  <section class="projects-section"><div class="section-heading"><div><h2>我的研究</h2><p>保留每一次判断，也保留还没确定的部分。</p></div><span class="muted small">${list.length} 个项目</span></div>${list.length ? `<div class="project-table"><div class="table-head"><span>目标公司</span><span>当前阶段</span><span>最近编辑</span><span></span></div>${list.map(item => `<button class="project-row" data-action="open" data-id="${esc(item.id)}"><span class="project-cell"><span class="company-avatar">${esc(item.name[0].toUpperCase())}</span><span><b>${esc(item.name)}</b><small>${esc(new URL(item.url).hostname)} ${item.mode === 'sample' ? '· 研究样例' : ''}</small></span></span><span>${item.decision === 'no-pitch' ? '暂不形成提案' : ['','输入目标','公司理解','机会工作台','编辑与导出'][item.step]}</span><span class="muted">${new Date(item.updatedAt).toLocaleDateString(locale)}</span>${icon('arrow')}</button>`).join('')}</div>` : '<div class="empty-projects"><span class="empty-symbol">↗</span><div><b>下一次合作，从这里开始</b><p>输入目标网址创建研究，或打开上方样例体验完整流程。</p></div></div>'}</section>
   <div class="mobile-backup"><button class="text-button" data-action="backup">备份所有项目</button><button class="text-button" data-action="import">导入备份</button></div><div class="principles"><div><span>01</span><b>观察有来源</b><p>重要事实能回到原文。</p></div><div><span>02</span><b>判断留余地</b><p>把事实、推断与未知分开。</p></div><div><span>03</span><b>建议有边界</b><p>从一个具体的小项目开始。</p></div></div>`;
 }
 
@@ -128,13 +130,13 @@ async function runResearch(kind,mode='design'){
   if(storageError){notify('请先恢复保存或下载备份，再开始采集或分析。');return;}
   const controller=new AbortController(),job={kind,mode,controller};researchJobs.set(p.id,job);p.researchError='';updateResearchPanel();
   try{
-    let body={url:p.url,...(p.pageUrls?.length?{pageUrls:p.pageUrls}:{})};const basis=analysisBasis(p);
+    let body={url:p.url,lang,...(p.pageUrls?.length?{pageUrls:p.pageUrls}:{})};const basis=analysisBasis(p);
     if(kind==='analyze'){
       const chosenIds=p.designSourceIds||p.sources.filter(s=>s.image).slice(-3).map(s=>s.id);
       const selected=[...p.sources.filter(s=>!s.image),...p.sources.filter(s=>s.image&&chosenIds.includes(s.id))];
       const sources=structuredClone(uniqueAnalysisSources(selected).slice(-8));let images=0;
       for(const source of sources){source.limitation=source.limitation.slice(0,4000);if(mode==='company'){delete source.image;continue;}if(source.image&&images++<3){if(!source.image.startsWith('data:'))source.image=await readImage(source.image);}else delete source.image;}
-      body={url:p.url,focus:p.focus.slice(0,4000)||(mode==='company'?'根据公开资料整理公司背景，标明推断与未知。':'基于选中截图提出最多一条具体设计方案，明确改什么以及设计交付物；证据不足时不提出改版。'),sources,mode};
+      body={url:p.url,lang,focus:p.focus.slice(0,4000)||t(mode==='company'?'根据公开资料整理公司背景，标明推断与未知。':'基于选中截图提出最多一条具体设计方案，明确改什么以及设计交付物；证据不足时不提出改版。'),sources,mode};
     }
     const response=await fetch(`/api/design-evals/${kind}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.any([controller.signal,AbortSignal.timeout(kind==='collect'?75000:105000)])});
     const data=await readResearchResponse(response);
@@ -224,7 +226,7 @@ function sourceModal(sourceId, editing = false, screenshotMode=false) {
     openModal(`<div class="inline-heading"><span class="source-code">${esc(s.id)}</span>${badge(s.verified ? '已人工核对' : '待人工核对',s.verified ? 'green' : 'amber')}</div><h2>${esc(s.title)}</h2><p class="source-location">${external(s.url,'打开原始来源')}</p><dl class="source-details"><dt>来源位置</dt><dd>${esc(s.locator)}</dd><dt>观察记录</dt><dd>${esc(s.excerpt)}</dd><dt>采集时间与方式</dt><dd>${esc(s.capturedAt || '未知')} · ${esc(s.method)}</dd><dt>覆盖限制</dt><dd>${esc(s.limitation)}</dd></dl>${safeImage(s.image) ? `<a href="${esc(safeImage(s.image))}" download="${esc(s.id)}.png"><img class="evidence-image" src="${esc(safeImage(s.image))}" alt="${esc(s.title)} 的补充截图"></a>` : '<p class="callout">尚未补充截图。文本记录不能代替未观察到的交互流程。</p>'}<div class="form-actions"><button class="button secondary" data-action="source-edit" data-id="${esc(s.id)}">编辑来源</button><button class="button primary" data-action="source-verify" data-id="${esc(s.id)}">${s.verified ? '撤销核对' : '我已打开来源并核对记录'}</button></div>`);
     return;
   }
-  openModal(`<h2>${screenshotMode?'上传或替换页面截图':s ? '编辑来源' : '补充一条来源'}</h2><p class="muted">记录你实际查看的内容，以及它还不能证明什么。</p><form id="source-form" data-id="${esc(s?.id || '')}">${labelInput('来源标题','title',s?.title || (screenshotMode?new URL(p.url).hostname+' · 页面截图':''),{required:true})}${labelInput('来源网址','url',s?.url || p.url,{required:true})}${labelInput('原文位置 / 截图位置','locator',s?.locator || (screenshotMode?'用户提供的页面截图':''),{required:!screenshotMode,placeholder:'例如：首页首屏、价格比较区域'})}${labelInput('观察记录 / 摘录','excerpt',s?.excerpt || (screenshotMode?'用户提供页面截图，具体内容以图片为准。':''),{area:true,required:!screenshotMode})}${labelInput('覆盖限制','limitation',s?.limitation || '',{area:true,placeholder:'哪些还没验证？是否来自企业自述？'})}<div class="two-fields">${labelInput('采集日期（未知可留空）','capturedAt',s?.capturedAt?.slice(0,10) || '',{type:'date'})}${labelInput('采集方式','method',s?.method || '手动公开页面走查')}</div><label class="field"><span>补充截图（PNG / JPEG / WebP，最大 20 MB，自动压缩）</span><input type="file" name="image" accept="image/png,image/jpeg,image/webp" ${screenshotMode&&!s?.image?'required':''}></label>${s?.image ? '<label class="checkbox-label"><input type="checkbox" name="removeImage"> 移除已有截图</label>' : ''}<p class="small muted">截图随项目保存在此浏览器，可随完整备份迁移。修改来源会撤销该来源的核对状态。</p><div class="form-actions"><button class="button primary" type="submit">保存来源</button></div></form>`);
+  openModal(`<h2>${screenshotMode?'上传或替换页面截图':s ? '编辑来源' : '补充一条来源'}</h2><p class="muted">记录你实际查看的内容，以及它还不能证明什么。</p><form id="source-form" data-id="${esc(s?.id || '')}">${labelInput('来源标题','title',s?.title || (screenshotMode?t(new URL(p.url).hostname+' · 页面截图'):''),{required:true})}${labelInput('来源网址','url',s?.url || p.url,{required:true})}${labelInput('原文位置 / 截图位置','locator',s?.locator || (screenshotMode?t('用户提供的页面截图'):''),{required:!screenshotMode,placeholder:'例如：首页首屏、价格比较区域'})}${labelInput('观察记录 / 摘录','excerpt',s?.excerpt || (screenshotMode?t('用户提供页面截图，具体内容以图片为准。'):''),{area:true,required:!screenshotMode})}${labelInput('覆盖限制','limitation',s?.limitation || '',{area:true,placeholder:'哪些还没验证？是否来自企业自述？'})}<div class="two-fields">${labelInput('采集日期（未知可留空）','capturedAt',s?.capturedAt?.slice(0,10) || '',{type:'date'})}${labelInput('采集方式','method',s?.method || t('手动公开页面走查'))}</div><label class="field"><span>补充截图（PNG / JPEG / WebP，最大 20 MB，自动压缩）</span><input type="file" name="image" accept="image/png,image/jpeg,image/webp" ${screenshotMode&&!s?.image?'required':''}></label>${s?.image ? '<label class="checkbox-label"><input type="checkbox" name="removeImage"> 移除已有截图</label>' : ''}<p class="small muted">截图随项目保存在此浏览器，可随完整备份迁移。修改来源会撤销该来源的核对状态。</p><div class="form-actions"><button class="button primary" type="submit">保存来源</button></div></form>`);
 }
 
 function opportunityModal(opportunityId) {
@@ -315,7 +317,7 @@ document.addEventListener('click', async event => {
     case 'export-analysis-history': download(JSON.stringify({schema:1,projectId:p.id,url:p.url,exportedAt:now(),analysisHistory:p.analysisHistory||[],pendingAnalysis:p.pendingAnalysis||null},null,2),'audit-pitch-analysis-history.json','application/json');break;
     case 'clear-analysis-history':
       if(researchJobs.has(p.id))break;
-      if(!confirm('请先确认分析记录或完整项目备份已下载并保存，再清空记录。已采用的机会、人工修改和提案会保留。此操作不能撤销。'))break;
+      if(!confirm(t('请先确认分析记录或完整项目备份已下载并保存，再清空记录。已采用的机会、人工修改和提案会保留。此操作不能撤销。')))break;
       p.analysisHistory=[];delete p.pendingAnalysis;persist();render();notify('分析记录已清空，已采用的机会和提案保留。');break;
     case 'refresh-service': await refreshService();break;
     case 'cancel-research': researchJobs.get(p?.id)?.controller.abort();break;
@@ -323,8 +325,8 @@ document.addEventListener('click', async event => {
     case 'home': home=true; render(); break;
     case 'new': home=true; render(); $('#target-url').focus(); break;
     case 'sample': {
-      let sample=workspace.projects.find(item=>item.mode==='sample' && item.sampleVersion===3);
-      if (!sample) { if(workspace.projects.length>=100){notify('当前版本最多保存 100 个项目。');break;} sample=linkModelSample(); workspace.projects.push(sample); }
+      let sample=workspace.projects.find(item=>item.mode==='sample' && item.sampleVersion===3 && (item.sampleLanguage||'zh')===lang);
+      if (!sample) { if(workspace.projects.length>=100){notify('当前版本最多保存 100 个项目。');break;} sample=linkModelSample(lang); workspace.projects.push(sample); }
       workspace.activeId=sample.id; home=false; persist(); render(); break;
     }
     case 'open': workspace.activeId=targetId; home=false; persist(); render(); break;
@@ -358,6 +360,7 @@ document.addEventListener('click', async event => {
     case 'reload': location.reload();break;
     case 'import': $('#import-file').click();break;
     case 'modal-close': closeModal();break;
+    case 'ui-lang': setLang(lang==='en'?'zh':'en');break;
   }
 });
 
@@ -376,7 +379,7 @@ document.addEventListener('submit', async event => {
       editProject(p=>{p.pageUrls=[...new Set(pageUrls)];});render();await runResearch('collect');if(project()?.id===p.id&&serviceStatus?.aiConfigured)await runResearch('analyze');
     }else if(form.id==='new-project-form'){
       if(workspace.projects.length >= 100) throw new Error('当前版本最多保存 100 个项目。');
-      const p=createProject(value('url'));workspace.projects.push(p);workspace.activeId=p.id;home=false;persist();render();await runResearch('collect');
+      const p=createProject(value('url'));p.company.ownGoal=t(p.company.ownGoal);workspace.projects.push(p);workspace.activeId=p.id;home=false;persist();render();await runResearch('collect');
       if(project()?.id===p.id&&!home&&p.sources.length&&!p.pendingAnalysis&&!p.researchError){await refreshService();if(project()?.id===p.id&&!home&&serviceStatus?.aiConfigured)await runResearch('analyze','company');}
     }else if(form.id==='target-form'){
       const url=safeUrl(value('url'));

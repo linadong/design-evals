@@ -24,7 +24,7 @@ Requires Node.js 24 or later.
 npm ci
 cp .env.example .env   # add your model key and a 32+ character DESIGN_EVALS_SESSION_SECRET
 npm run dev            # http://localhost:4317
-npm run check          # 52 tests
+npm run check          # 56 tests
 npm run build
 ```
 
@@ -57,4 +57,4 @@ Search indexing is allowed since 2026-12-16 (noindex removed).
 - (Done 12-17) Vercel Web Analytics is on; `/assets/analytics.js` only runs on evals.linadong.design.
 - (Done 12-17) The old invite-code beta and its API were removed from the portfolio site.
 - Automatic screenshots (Browserless) are not configured; users upload screenshots.
-- English UI.
+- (Done on branch `english-ui`, not released yet) English UI: a 中文 / EN switch in the top bar. Default follows the browser language (Chinese browsers → Chinese, others → English); `?lang=en` / `?lang=zh` force it, and the choice is remembered. Chinese templates stay the source; `public/i18n.js` swaps rendered UI text through `public/i18n-en.js`, never user drafts. In English, collected-source notes and the AI's main fields are English, the LinkModel sample is English (`public/sample-en.js`), and the privacy page has an English version.

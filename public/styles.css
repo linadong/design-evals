@@ -33,3 +33,4 @@ select{width:100%;font:inherit;color:var(--ink);background:white;border:1px soli
 /* v0.5 public: keep the hint as one text run; stack the sample card on phones */
 .hero-hint .tiny-dot{flex-shrink:0}
 @media(max-width:650px){.sample-banner{flex-wrap:wrap}.sample-banner>div:nth-child(2){flex:1 1 calc(100% - 64px);min-width:0}.sample-banner .button{margin:4px 0 0;width:100%;justify-content:center}}
+.lang-toggle{font-size:11px;color:#4f6a45;border:1px solid #dce3d4;border-radius:6px;padding:5px 10px;margin-right:8px;background:#fff}.lang-toggle:hover{background:#f1f4eb}.lang-toggle:focus-visible{outline:2px solid #92ac94;outline-offset:1px}
