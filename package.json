@@ -10,7 +10,9 @@
     "dev": "node --use-env-proxy --env-file-if-exists=.env server.mjs",
     "start": "node --env-file-if-exists=.env server.mjs",
     "build": "node scripts/check-build.mjs",
-    "check": "node --test tests/*.test.mjs"
+    "check": "node --test tests/*.test.mjs",
+    "release:check": "node scripts/release.mjs",
+    "release": "node scripts/release.mjs --deploy"
   },
   "dependencies": {
     "@vercel/functions": "^4.0.1",

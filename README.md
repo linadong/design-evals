@@ -30,7 +30,16 @@ npm run build
 
 ## Deploy on Vercel
 
-Vercel project `design-evals` (linadongcafa-5606s-projects). `.vercelignore` keeps `.env*` out of uploads.
+Vercel project `design-evals` (linadongcafa-5606s-projects). Publish only with the release script, never with `vercel deploy` / `vercel promote` by hand (rules in `CLAUDE.md`):
+
+```sh
+git push origin main            # only pushed commits on main can be released
+npm run release:check           # deploys nothing: copies origin/main, runs build + tests, prints the change list
+npm run release -- --by "<who>" # after Lina approves the list: deploy, verify, promote, confirm live
+```
+
+The script uploads a clean copy of `origin/main` (no local edits, no `.env` files), writes `/version.json`, refuses unless `origin/main` contains the live commit, holds a lock (`.git/release.lock`), checks the new deployment's version and that `/api/design-evals/status` reports `aiConfigured: true`, then promotes. Releases are logged in `.git/release-history.log` with a rollback command. First scripted release: live was verified identical to commit `533e1fb` on 2026-12-17 (all 37 deployed files), so run it once with `--live-commit 533e1fb`.
+
 Environment variables (Production + Preview): `AI_PROVIDER`, `DEEPSEEK_API_KEY` (sensitive), `DEEPSEEK_MODEL`, `DESIGN_EVALS_SESSION_SECRET` (sensitive). Optional limits: see `.env.example`.
 
 Search indexing is allowed since 2026-12-16 (noindex removed).
@@ -43,6 +52,6 @@ Search indexing is allowed since 2026-12-16 (noindex removed).
 ## Not done yet
 
 - (Done 12-17) Vercel Web Analytics is on; `/assets/analytics.js` only runs on evals.linadong.design.
-- The old invite-code API still ships with the portfolio build (`portfolio-site/scripts/design-evals-beta`); nothing links to it.
+- (Done 12-17) The old invite-code beta and its API were removed from the portfolio site.
 - Automatic screenshots (Browserless) are not configured; users upload screenshots.
 - English UI.
