@@ -1,5 +1,5 @@
 // The only way to publish Design Evals (https://evals.linadong.design, Vercel project `design-evals`).
-// Sibling of portfolio-site/scripts/release.mjs; keep the two in step when changing either.
+// Siblings: Mira/portfolio-site/scripts/release.mjs and Mira/07-exercise/uigen/scripts/release.mjs (StateLab); keep the three in step.
 //
 //   npm run release:check   Copy origin/main, run the build check and tests, print what would change live. Deploys nothing.
 //   npm run release         Same, then deploy, verify, and put it live. Only after Lina approves the change list.
