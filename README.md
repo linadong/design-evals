@@ -38,7 +38,10 @@ npm run release:check           # deploys nothing: copies origin/main, runs buil
 npm run release -- --by "<who>" # after Lina approves the list: deploy, verify, promote, confirm live
 ```
 
-The script uploads a clean copy of `origin/main` (no local edits, no `.env` files), writes `/version.json`, refuses unless `origin/main` contains the live commit, holds a lock (`.git/release.lock`), checks the new deployment's version and that `/api/design-evals/status` reports `aiConfigured: true`, then promotes. Releases are logged in `.git/release-history.log` with a rollback command. First scripted release: live was verified identical to commit `533e1fb` on 2026-12-17 (all 37 deployed files), so run it once with `--live-commit 533e1fb`.
+The script uploads a clean copy of `origin/main` (no local edits, no `.env` files), writes `/version.json`, refuses unless `origin/main` contains the live commit, holds a lock (`.git/release.lock`), checks the new deployment's version and that `/api/design-evals/status` reports `aiConfigured: true`, then promotes. Releases are logged in `.git/release-history.log` with a rollback command. `--live-commit` was needed only for the first scripted release, because live had no `/version.json` yet (live was verified identical to `533e1fb`, all 37 deployed files).
+
+Releases:
+- 2026-12-17: `b361bda` (release script added; nothing changes for users), `dpl_HEiTNxcnxub7ygDkpmq56jQmUFd5`. Checked after release: `/version.json` = `b361bda`, status API `aiConfigured: true`, home / privacy / robots 200, `.env` and `CLAUDE.md` 404, portfolio redirect 308 here. Rollback target `dpl_3tU9WWMVwfKwdb3JUtrricUBDAiu`.
 
 Environment variables (Production + Preview): `AI_PROVIDER`, `DEEPSEEK_API_KEY` (sensitive), `DEEPSEEK_MODEL`, `DESIGN_EVALS_SESSION_SECRET` (sensitive). Optional limits: see `.env.example`.
 
