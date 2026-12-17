@@ -1,0 +1,8 @@
+.env
+.env.*
+!.env.example
+output/
+test-results/
+.openai/
+*.log
+.DS_Store

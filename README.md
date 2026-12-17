@@ -1,18 +1,20 @@
 # Design Evals
 
-A design research workbench for turning page evidence into proposals covering product, interaction, and visual design. Built by Lina Dong.
+A free research workbench for designers: enter a target company's URL, add page screenshots, and turn the evidence into a bounded product, interaction or visual design proposal. Built by Lina Dong.
 
-Live beta: https://linadong.design/lab/design-evals-beta
+Public version (v0.5, Chinese UI): https://evals.linadong.design
 
-## Features
+## What changed from the invite beta (v0.4)
 
-- Browse a screenshot-based LinkModel sample without an access code.
-- Start research from a company URL; enter a test code when beginning real research.
-- Collect public page text and draft company context for human correction.
-- Upload screenshots and select up to three pages for design analysis.
-- Review suggestions, edit proposals, and export HTML / Markdown or print to PDF.
-- Request a test code by email; optional private Vercel Blob storage saves applications for manual review.
-- Projects stay in browser localStorage. Back them up before clearing browser data.
+- No access code. Anyone can start research.
+- Daily quota per anonymous visitor (signed HttpOnly cookie), reset at 00:00 Beijing time:
+  3 companies per day, 5 AI analyses per company, 15 page collections.
+  Per-network cap of 9 companies (IP stored only as an HMAC digest) and a site-wide cap of 150 AI analyses per day.
+  A collection that returns no content does not use a company slot. Invalid input is not charged.
+- Counters live in Vercel Runtime Cache (namespaced `design-evals-quota-v1`); locally they fall back to process memory. If the cache is evicted, counts reset early; DeepSeek is prepaid, so the balance is the hard ceiling.
+- Screenshots up to 20 MB are compressed in the browser (≤1600 px wide, ≤4.8 MP, WebP/JPEG under ~950 KB) before being saved to localStorage or sent to the model.
+- Privacy and usage page: `public/privacy.html`. Feedback goes by email.
+- The model instructions address any designer, not Lina; the outreach draft uses a `[你的名字]` placeholder.
 
 ## Run locally
 
@@ -20,35 +22,27 @@ Requires Node.js 24 or later.
 
 ```sh
 npm ci
-cp .env.example .env
-npm run create-access
-# Copy the generated configuration into .env, and add your own model key.
-npm run dev
-```
-
-Open http://localhost:4317. The homepage and sample are public; research endpoints require a configured access code. Credentials belong only in `.env` or hosting environment variables. The generator prints new credentials locally; do not commit its output.
-
-```sh
-npm run check
+cp .env.example .env   # add your model key and a 32+ character DESIGN_EVALS_SESSION_SECRET
+npm run dev            # http://localhost:4317
+npm run check          # 52 tests
 npm run build
 ```
 
 ## Deploy on Vercel
 
-Import this repository. The included `vercel.json` serves `public/` and routes research requests to a Node function. Set your own `AI_PROVIDER`, provider API key/model, `DESIGN_EVALS_BETA_CODES` (JSON containing IDs and SHA-256 hashes), and a random `DESIGN_EVALS_SESSION_SECRET` of at least 32 characters in Vercel environment settings. Use Node 24.
+Vercel project `design-evals` (linadongcafa-5606s-projects). `.vercelignore` keeps `.env*` out of uploads.
+Environment variables (Production + Preview): `AI_PROVIDER`, `DEEPSEEK_API_KEY` (sensitive), `DEEPSEEK_MODEL`, `DESIGN_EVALS_SESSION_SECRET` (sensitive). Optional limits: see `.env.example`.
 
-For email applications, connect a **private** Vercel Blob store and configure `BLOB_STORE_ID` with Vercel OIDC, or a server-only `BLOB_READ_WRITE_TOKEN`. Without storage configuration the request form reports a save failure. It does not send emails or automatically grant access. A code authorizes an eight-hour HttpOnly session; removing its hash revokes it.
+Search indexing is allowed since 2026-12-16 (noindex removed).
 
-## Source layout
+## Live since 2026-12-16
 
-- `public/`: frontend modules, styles, and public sample images.
-- `backend/`: page collection, model adapters, screenshot integration.
-- `server/`: code/session checks, email request persistence, HTTP adapter.
-- `api/`: Vercel function entry.
-- `tests/`: model, research, and access-control tests with fake credentials.
+- https://evals.linadong.design (moved from the old Lovart report, which stays at https://lina-product-evals.vercel.app).
+- Portfolio Lab page links here; `linadong.design/lab/design-evals-beta` redirects here (308).
 
-## Current limits
+## Not done yet
 
-AI outputs are drafts requiring human review. Image analysis needs a vision-capable provider/model. Automatic screenshots need a separately configured screenshot service; manual upload is available. Rate limiting and task concurrency guards are process-local, not a distributed spending quota. Design theory citations and broader quality evaluation remain in development.
-
-No production API keys, access codes, session secrets, deployment credentials, applicant emails, or private project exports are included. `.env.example` contains configuration names and empty placeholders only.
+- (Done 12-17) Vercel Web Analytics is on; `/assets/analytics.js` only runs on evals.linadong.design.
+- The old invite-code API still ships with the portfolio build (`portfolio-site/scripts/design-evals-beta`); nothing links to it.
+- Automatic screenshots (Browserless) are not configured; users upload screenshots.
+- English UI.

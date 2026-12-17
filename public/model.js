@@ -78,8 +78,8 @@ export function makeDraft(project, language = 'en') {
     ? `# ${project.name} · ${title}\n\n## 页面观察与专业判断\n${observation}\n\n${inference}\n\n替代解释：${alternative}\n\n## 我的设计建议与合作范围\n${scope}\n\n## 需要先确认\n${dependencies}\n\n## 如何验证\n${validation}`
     : `# ${project.name} · ${title}\n\n## Observation & design assessment\n${observation}\n\n${inference}\n\nAlternative explanation: ${alternative}\n\n## My recommendation & proposed scope\n${scope}\n\n## What we need to confirm\n${dependencies}\n\n## How we would evaluate it\n${validation}`;
   const opening = copy?.opening || (zh
-    ? `${project.name} 团队好，我是 Lina，一名产品设计师。\n\n研究你们的公开资料时，我关注到一个值得进一步确认的方向：${title}。${inference}\n\n我想先探讨一个小范围项目：${scope}\n\n是否方便聊聊你们目前的优先事项？`
-    : `Hi ${project.name} team — I’m Lina, a product designer.\n\nWhile reviewing your public materials, I identified a possible area to explore: ${title}. ${inference}\n\nI would start with a focused project: ${scope}\n\nWould a short conversation about your current priorities be useful?`);
+    ? `${project.name} 团队好，我是［你的名字］，一名产品设计师。\n\n研究你们的公开资料时，我关注到一个值得进一步确认的方向：${title}。${inference}\n\n我想先探讨一个小范围项目：${scope}\n\n是否方便聊聊你们目前的优先事项？`
+    : `Hi ${project.name} team — I’m [your name], a product designer.\n\nWhile reviewing your public materials, I identified a possible area to explore: ${title}. ${inference}\n\nI would start with a focused project: ${scope}\n\nWould a short conversation about your current priorities be useful?`);
   const script = zh
     ? `【开场 · 约 15 秒】\n我想分享一个关于 ${project.name} 的初步观察：${title}。\n\n【观察 · 约 25 秒】\n${observation}\n${inference}\n\n【建议 · 约 30 秒】\n${scope}\n\n【收尾 · 约 15 秒】\n${dependencies}\n这些仍是待验证的假设，想先了解是否符合你们的优先级。`
     : `[Opening · about 15 seconds]\nI’d like to share an initial observation about ${project.name}: ${title}.\n\n[Observation · about 25 seconds]\n${observation}\n${inference}\n\n[Project · about 30 seconds]\n${scope}\n\n[Close · about 15 seconds]\n${dependencies}\nThese are working hypotheses. I’d like to understand whether they align with your priorities.`;

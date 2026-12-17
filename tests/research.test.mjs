@@ -156,7 +156,7 @@ test('repeat collection reuses existing verified records without overwriting man
   assert.equal(uniqueAnalysisSources([source,{...source,id:'E2',image:'data:image/png;base64,iVBORw0KGgo='}]).length,2);
 });
 test('session expiry and non-JSON gateways show actionable errors instead of raw JSON parser failures',async()=>{
-  await assert.rejects(readResearchResponse(new Response('<html>login</html>',{status:401})),/重新输入测试口令/);
+  await assert.rejects(readResearchResponse(new Response('<html>login</html>',{status:401})),/刷新此页后重试/);
   await assert.rejects(readResearchResponse(new Response('<html>timeout</html>',{status:504})),/HTTP 504/);
   await assert.rejects(readResearchResponse(Response.json({error:'模型服务余额不足'},{status:502})),/余额不足/);
   assert.deepEqual(await readResearchResponse(Response.json({ok:true})),{ok:true});

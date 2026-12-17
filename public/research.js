@@ -93,7 +93,7 @@ export function mergeCollectedSources(existing,incoming) {
   return {sources:combined,sourceIds:[...new Set(sourceIds)],added:combined.length-existing.length};
 }
 export async function readResearchResponse(response) {
-  if(response.status===401||response.status===403)throw new Error('口令授权已失效。请刷新此页并重新输入测试口令；当前浏览器中的项目仍保留。');
+  if(response.status===401||response.status===403)throw new Error('请求被拒绝，请刷新此页后重试；当前浏览器中的项目仍保留。');
   let data;
   try{data=await response.json();}catch{throw new Error(`服务未返回有效结果（HTTP ${response.status}）。可能是登录页面、网关超时或网络中断，请稍后重试。当前研究仍保留。`);}
   if(!response.ok)throw new Error(typeof data.error==='string'?data.error:'本次研究未完成，请稍后重试。');
